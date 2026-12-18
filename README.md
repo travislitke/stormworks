@@ -7,21 +7,22 @@ tasks such as engine management, flight mechanics, stability, etc...
 
 ## Scripts
 
-### Engine Control Unit
+### Diesel Engine ECU
 
-Electronic engine controller with idle air control, fuel regulation, and adaptive AFR.
+Electronic engine controller with idle air control, fuel regulation, and adaptive Air-Fuel ratio.
 
 ### Automatic Transmission
 
 Gear shift logic based on engine speed, automatically manages gear selection to maintain fuel efficiency.
 
-### Helicopter Stability Control
+### Helicopter Stability Controller
 
 PID loop designed to translate pilot input into stable movement. Regulates desired pitch, roll, yaw, and vertical speed. 
 
-### Propeller Governor
+### Global Positioning System Display
 
-Maintains a target propeller speed by adjusting pitch based on engine load. 
+Receives positional data from an attached GPS module and bearing sensor. Draws map to screen, graphically indicates current vehicle heading as well course and distance
+to target coordinates.
 
 ## Usage
 
@@ -29,7 +30,8 @@ Maintains a target propeller speed by adjusting pitch based on engine load.
 2. Copy the entire contents of script.
 3. Open an in-game microcontroller, and add a Lua script node.
 4. Paste the script into the Lua editor.
-5. Configure the script node to receive and output the required channels.
+5. Configure the script node to receive and output required data.
+6. Configure microcontroller to receive and output required data.
 
 ## Development Status
 
