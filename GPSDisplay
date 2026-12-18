@@ -1,0 +1,46 @@
+charWidth = 4
+charHeight = 5
+
+function onTick()
+	gpsX = input.getNumber(1)
+	gpsY = input.getNumber(2)			 
+	targetX = input.getNumber(3)
+	targetY = input.getNumber(4)
+	hdg = input.getNumber(5)
+	
+	hdg = ((1-hdg)%1)*360
+	
+	heading_str = "HDG:"..string.format("%.0f", hdg)	
+	text_len = #heading_str*charWidth + #heading_str-1
+	
+	end
+
+function onDraw()
+	w = screen.getWidth()				  -- Get the screen's width and height
+	h = screen.getHeight()	
+		
+	screen.setColor(255, 0, 0,255)		--set color to red
+	screen.drawMap(gpsX, gpsY, 10)
+	screen.drawTextBox(w/2-(text_len/2), 1, text_len+2, 7, heading_str, 0, 0)	 
+	screen.drawCircle(w/2, h/2,1) 
+	
+	--[[Vehicle Heading Indicator]]--
+	hiLength = 16
+	hiAngle = math.rad(hdg)
+	hiX1 = w/2
+	hiY1 = h/2
+	hiX2 = hiX1 + math.sin(hiAngle) * hiLength
+	hiY2 = hiY1 - math.cos(hiAngle) * hiLength
+	
+	screen.drawLine(hiX1,hiY1, hiX2, hiY2)
+	screen.drawCircle(hiX2,hiY2, 4)
+	
+	--[[Target Course Indicator]]
+	if targetX ~=0 and targetY~=0 then
+		x2, y2 = map.mapToScreen(gpsX, gpsY, 10, w, h, targetX, targetY)
+		screen.drawLine(w / 2, h / 2, x2, y2)
+		D = math.sqrt(((targetX-gpsX)^2)+((targetY-gpsY)^2))
+		screen.drawText(1, h-6, "DIST:"..string.format("%.2f",D/1000))
+	end
+	
+end
