@@ -1,0 +1,131 @@
+-- CONSTANTS
+
+dT = 1/60
+lastAltitude = 0
+linearVelocityY = 0
+tick=0
+
+-- PID Coefficients: {1:kP,2:kI,3:kD,4:integral,5:lastError,6:output}
+collData={0.3,0.00001,0,0,0,0}
+
+pitchData={2,0,0,0,0,0}
+
+rollData={1,0,0,0,0,0}
+
+yawData={0.5,0,0,0,0,0}
+
+-- Clamp function
+function clamp(x, minVal, maxVal)
+    return math.max(minVal, math.min(maxVal, x))
+end
+-- PID Function
+function PID(setPoint, processVar, data)
+	local currentError=setPoint-processVar -- Calculate error (SP-PV)
+	data[4] = data[4]+currentError -- Compound integral term
+	data[5]=currentError -- Set lastError for next step
+	data[6]=clamp((data[1]*currentError)+(data[2]*data[4])+(data[3]*(currentError-data[5])),-1,1)
+end
+
+function onTick()
+
+	--[[Inputs]]--
+	x_pos = input.getNumber(1)
+	altitude = input.getNumber(2)
+	z_pos = input.getNumber(3)
+	linearVelocityX = input.getNumber(7) --left/right m/s
+	linearVelocityZ = input.getNumber(9) --front/back m/s
+	angular_velocity_x = input.getNumber(10) -- roll rate
+	angularVelocityY = input.getNumber(11) -- yaw rate
+	angular_velocity_z = input.getNumber(12) -- pitch rate
+	absolute_linear_velocity = input.getNumber(13)
+	absolute_angular_velocity = input.getNumber(14)
+	zTilt = -input.getNumber(15) --pitch
+	xTilt = input.getNumber(16)*-1 --roll
+	compass = input.getNumber(17)
+	pitchInput = input.getNumber(18)
+	rollInput = input.getNumber(19)
+	yawInput = input.getNumber(20)
+	collectiveInput = input.getNumber(21) -- desired meters per second
+	
+	linearVelocityY = (altitude-lastAltitude)*60 --m/tick converted to m/second
+	lastAltitude=altitude
+
+	PID(collectiveInput,linearVelocityY,collData)
+	PID(pitchInput,zTilt,pitchData)
+	PID(rollInput,xTilt,rollData)
+	PID(yawInput,angularVelocityY,yawData)
+	
+	output.setNumber(1,collData[6])
+	output.setNumber(2,pitchData[6])
+	output.setNumber(3,rollData[6])
+	output.setNumber(4,yawData[6])
+	
+	-- Timer
+	tick = tick+1
+	if tick==60 then
+		tick=0
+	end
+
+end
+
+function onDraw()
+	w=screen.getWidth()				  
+	h=screen.getHeight()			
+	charWidth=4
+	charHeight=5
+	pad=1
+	center_x=w/2
+	center_y=h/2
+	line=1
+
+	screen.setColor(0, 255, 0)
+	
+	-- PRINTDEBUG
+	screen.drawTextBox(1,1, w/2, 5,string.format("P: %.4f",zTilt,-1,0)) --string.format("SOG: %.2f",linear_velocity_z*1.943844)
+	screen.drawTextBox(w/2,1, w/2, 5,string.format("PCTRL: %.4f",pitchData[6],-1,0))
+	screen.drawTextBox(1,7, w/2, 5,string.format("R: %.4f",xTilt,-1,0))
+	screen.drawTextBox(w/2,7, w/2, 5,string.format("RCTRL: %.4f",rollData[6],-1,0))
+	
+	--[[Artificial Horizon]]
+	screen.drawRect(0.25*w, 0.25*h, 0.5*w, 0.5*h)
+	
+	--[[Collective HUD]]
+	collectiveBoxHeight = h/2
+	collectiveBoxWidth = #"ALT"*charWidth
+	collectiveBoxMidpoint = 0.25*h + (collectiveBoxHeight/2)
+	collectiveBoxInterval = collectiveBoxHeight/8	-- Interval for ticks on collective indicator box
+	
+	screen.drawTextBox(8,(h/4)-12,collectiveBoxWidth,charHeight,"ALT",-1,0)
+	screen.drawTextBox(8,(h/4)-6,charWidth*5,charHeight,string.format("%.1f",altitude),-1,0)
+	
+	screen.drawRect(8,h/4,collectiveBoxWidth,collectiveBoxHeight)
+	
+	screen.setColor(255,0,0,55)
+	screen.drawLine(8,(h/4)+collectiveBoxMidpoint,8+collectiveBoxWidth,(h/4)+collectiveBoxMidpoint)
+	
+	screen.setColor(0,255,0)
+	screen.drawTextBox(8,(0.75*h)+2, collectiveBoxWidth, charHeight,"VIS",-1,0)
+	screen.drawTextBox(8,(0.75*h)+8, collectiveBoxWidth+10, charHeight, string.format("%.1f", linearVelocityY),-1,0)
+
+	screen.drawRectF(8,h/2, collectiveBoxWidth, -1*(collectiveInput*collectiveBoxInterval)+1)
+	
+	--[[Pitch HUD]]
+	screen.drawLine(0.25*w,h/2,0.75*w,h/2) -- Zero ref
+	screen.drawLine(0.25*w,center_y+(zTilt*center_y),0.75*w,center_y+(zTilt*center_y)) -- Actual
+	
+	--[[Roll HUD]]
+	screen.drawLine(w/2,h/4,w/2,0.75*h) -- Zero ref
+	screen.drawLine(center_x+(xTilt*center_x),0.25*h,center_x+(xTilt*center_x), 0.75*h) -- Actual
+	
+	--[[Yaw HUD]]
+	screen.drawLine(w/4, h-5, 3*(w/4), h-5)
+	screen.drawLine((w/2)+yawInput*100,h-9,(w/2)+yawInput*100,h-1)
+	screen.drawLine(w/2+(angularVelocityY*w/2*10),h-7,w/2+(angularVelocityY*w/2*10),h-3) -- Actual
+	
+	screen.setColor(255,0,0,255)
+	
+
+
+
+	
+end
