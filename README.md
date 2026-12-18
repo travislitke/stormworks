@@ -24,7 +24,7 @@ PID loop designed to translate pilot input into stable movement. Regulates desir
 Receives positional data from an attached GPS module and bearing sensor. Draws map to screen, graphically indicates current vehicle heading as well course and distance
 to target coordinates.
 
-# Surface Radar Display
+### Surface Radar Display
 Receives distance and azimuth data from a radar detector unit. Does lots of trigonometry to translate detected entity positions to pixel coordinates for human-interpretable graphic display. 
 
 ## Usage
