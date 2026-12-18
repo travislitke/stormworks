@@ -1,0 +1,47 @@
+gear=0
+
+clutchReset=false
+lastClutch=false
+
+function shift(direction)
+	if direction=="up" then
+		if gear<maxGear then
+			clutchReset=true
+			gear=gear+1
+		else
+		end
+	end 
+	
+	if direction=="down" then
+		if gear>0 then
+			clutchReset=true
+			gear=gear-1
+		else
+		end
+	end
+end
+	
+function onTick()
+	engineRPS = input.getNumber(1)			 
+	maxGear=input.getNumber(2)
+	upShift=input.getNumber(3)
+	downShift=input.getNumber(4)
+	
+	if engineRPS > upShift then
+		shift("up")
+	end
+	
+	-- PULSE: Do not send clutch reset set if lastClutch true.
+	clutchReset=clutchReset and not lastClutch
+	lastClutch = clutchReset
+	
+	output.setBool(1,clutchReset)
+	output.setNumber(1, gear)	
+		
+end
+
+function onDraw()
+	w = screen.getWidth()				  
+	h = screen.getHeight()					
+
+end
