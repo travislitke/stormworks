@@ -1,0 +1,56 @@
+
+
+targets = {}
+lastRotation = 0
+PI = 3.14159265
+
+function onTick()
+	radarrotation = input.getNumber(4)
+	radarrotation = radarrotation%1*(math.pi*2)
+	
+	h = input.getNumber(5)*32
+	w = input.getNumber(6)*32
+	maxdistance = input.getNumber(7)
+				
+	sweepx = w/2 + (h/2) * math.cos(radarrotation) - (PI/2)
+	sweepy = h/2 + (h/2) * math.sin(radarrotation) - (PI/2)
+	
+	target = input.getBool(1)
+	distance = input.getNumber(1)
+	azimuth = input.getNumber(2)	
+	targetdistance = (distance/maxdistance) * (h/2)
+	targetazimuth = (azimuth * 6.28318530718)
+	tgtx = w/2 + targetdistance * math.cos(targetazimuth) 
+	tgty = h/2 + targetdistance * math.sin(targetazimuth) 
+	
+	
+	if target then 
+		if distance < 100 then
+			targets[tgtx] = tgty
+		end
+	end
+	
+	if radarrotation <= lastRotation then 
+		for tgtx in pairs(targets) do 
+		targets[tgtx] = nil 
+		end 
+	end
+	
+	lastRotation = radarrotation
+	
+end
+
+function onDraw()
+					
+	screen.setColor(0, 255, 0)			
+	screen.drawCircle(w / 2, h / 2, h / 2)  
+	screen.drawCircle(w / 2, h / 2, h / 4) 
+	screen.drawLine(w / 2, h / 2, sweepx, sweepy)
+	--screen.drawText(1, 1, string.format("%0.2f", radarrotation))
+	--screen.drawTextBox(1, 1, 25, 5, rad, h_align, v_align)
+	
+	for tgtx, tgty in pairs(targets) do
+		screen.setColor(255, 0, 0)
+		screen.drawCircleF(tgtx, tgty, 1)
+	end
+end
